@@ -1,65 +1,110 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import TranscriptForm from '@/components/TranscriptForm';
+import TranscriptPreview from '@/components/TranscriptPreview';
+import { StudentInfo, Semester, TranscriptData } from '@/types/transcript';
+import { createEmptySemester } from '@/utils/calculations';
 
 export default function Home() {
+  const [studentInfo, setStudentInfo] = useState<StudentInfo>({
+    name: '',
+    rollNo: '',
+    course: '',
+    regNo: ''
+  });
+
+  const [semesters, setSemesters] = useState<Semester[]>([
+    createEmptySemester(1),
+    createEmptySemester(2)
+  ]);
+
+  const [showPreview, setShowPreview] = useState(false);
+
+  const transcriptData: TranscriptData = {
+    studentInfo,
+    semesters
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-gray-100 py-8">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2 font-serif">
+            Guru Nanak Institute of Technology
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <h2 className="text-2xl font-semibold text-gray-700 mb-2 font-serif">
+            Transcript Generator
+          </h2>
+          <p className="text-gray-600">
+            Generate professional academic transcripts 
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+
+        {/* Toggle View Buttons */}
+        <div className="flex justify-center gap-4 mb-8">
+          <button
+            onClick={() => setShowPreview(false)}
+            className={`px-6 py-3 rounded font-semibold transition-colors ${
+              !showPreview
+                ? 'bg-blue-600 text-white'
+                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+            }`}
+          >
+            📝 Edit Form
+          </button>
+          <button
+            onClick={() => setShowPreview(true)}
+            className={`px-6 py-3 rounded font-semibold transition-colors ${
+              showPreview
+                ? 'bg-blue-600 text-white'
+                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+            }`}
+          >
+            👁️ Preview Transcript
+          </button>
+        </div>
+
+        {/* Content */}
+        {!showPreview ? (
+          <TranscriptForm
+            studentInfo={studentInfo}
+            semesters={semesters}
+            onStudentInfoChange={setStudentInfo}
+            onSemestersChange={setSemesters}
+          />
+        ) : (
+          <TranscriptPreview data={transcriptData} />
+        )}
+
+        {/* Quick Info */}
+        {!showPreview && (
+          <div className="mt-8 p-6 bg-blue-50 border border-blue-200 rounded-lg">
+            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+              💡 Quick Guide
+            </h3>
+            <ul className="list-disc list-inside text-blue-800 space-y-1">
+              <li>Fill in all student information and semester details manually</li>
+              <li>Enter grades, points, credits, and credit points for each subject</li>
+              <li>Manually enter total credits, total credit points, SGPA, and YGPA for each semester</li>
+              <li>Use the &quot;Preview Transcript&quot; button to see the formatted output</li>
+              <li>Click &quot;Print / Save as PDF&quot; in preview mode to save or print the transcript</li>
+            </ul>
+          </div>
+        )}
+
+        <div className="mt-12 text-center text-gray-500 text-sm pb-4">
+          Made by{' '}
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
+            href="https://nanda-pfp.vercel.app"
             target="_blank"
             rel="noopener noreferrer"
+            className="text-blue-600 hover:underline font-medium"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+            Nanda Lal Das
           </a>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
